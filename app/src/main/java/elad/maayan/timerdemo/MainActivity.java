@@ -1,6 +1,7 @@
 package elad.maayan.timerdemo;
 
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.TextView;
@@ -98,6 +99,37 @@ public class MainActivity extends AppCompatActivity {
                     }
                 })
                 .start();
+    }
+    private Handler handler = new Handler();
+
+    private void startCountdownHandler() {
+        // Set initial state
+        counter = 10;
+        isRunning = true;
+        tvTimer.setText("Countdown: " + counter);
+
+        Runnable countdownRunnable = new Runnable() {
+            @Override
+            public void run() {
+                // 1. Check if we should stop (if manually stopped or reached 0)
+                if (!isRunning) return;
+
+                if (counter <= 0) {
+                    tvTimer.setText("Boom! 💥 (0)");
+                    isRunning = false;
+                    return; // Stop the loop here
+                }
+                counter--;
+
+                tvTimer.setText("Countdown: " + counter);
+
+                // 4. Schedule the next run in 1000ms (Recursion-like loop)
+                handler.postDelayed(this, 1000);
+            }
+        };
+
+        // Start the first tick after 1 second (or immediately if you prefer)
+        handler.postDelayed(countdownRunnable, 1000);
     }
 
     /**
